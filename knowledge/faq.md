@@ -20,7 +20,7 @@ Bài cá nhân đặt tên gồm K5, lớp L3A hoặc L3B, Track3, Day26, họ t
 ## Đặt sai tên repo bị trừ mấy điểm?
 Đặt sai tên repo bị trừ 5 điểm.
 
-## Video demo cần có những gì?
+## Video demo phải quay những tình huống gì, cần có những gì?
 Video quay màn hình có tiếng, dài 1 đến 2 phút, có đủ ba tình huống: một câu trả lời đúng, một câu ngoài phạm vi bị từ chối và một lần ngắt lời bot.
 
 ## Tải video demo lên đâu và đặt quyền xem thế nào?

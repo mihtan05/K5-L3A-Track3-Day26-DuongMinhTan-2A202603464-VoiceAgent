@@ -33,7 +33,8 @@ flowchart LR
 
 Một phiên trong `bot.py`: âm thanh vào qua WebRTC, STT chuyển thành chữ, user aggregator dùng VAD và
 smart-turn để quyết định khi nào hết lượt, LLM gọi `search_knowledge` rồi trả lời, TTS đọc ra loa.
-Mỗi phiên ghi một file JSONL gồm dòng `config`, các lượt `user` và `assistant`, và dòng `latency`.
+Mỗi phiên ghi một file JSONL gồm dòng `config`, các lượt `user` và
+`assistant`, dòng `tool` (query và mục tìm được) và dòng `latency`.
 
 ### Đo latency tự động (bài nâng cao C)
 
@@ -50,10 +51,10 @@ trình duyệt.
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| STT | TODO | TODO | TODO |
-| LLM | TODO | TODO | TODO |
-| TTS | TODO | TODO | TODO |
-| VAD / turn-taking | TODO | TODO | TODO |
+| STT | Whisper `large-v3-turbo` chạy trên GPU của máy | `STT_HOTWORDS=repo API key GitHub deadline video` | Miễn phí, khoảng 0,5 giây mỗi câu. Hotwords giúp nghe đúng "repo", từ bị sai ở #1 và #2 |
+| LLM | Groq `openai/gpt-oss-120b` | `temperature=0.3`, `max_tokens=300` | Gọi tool 20/20 câu khi thử bằng chữ, trong khi `qwen2.5` và `qwen3.8-27b` bỏ qua tool. Hạn mức 1.000 lượt/ngày so với 50 của OpenRouter |
+| TTS | Piper `vi_VN-vais1000-medium` chạy trên CPU | `TTS_SPEED=1.0` | Miễn phí, không phụ thuộc mạng. Đổi lại giọng máy móc và đọc từ tiếng Anh chưa chuẩn |
+| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.7`, cho phép ngắt lời | Tăng lên 0,6 giây làm chậm hơn mà câu ngập ngừng vẫn bị tách (#2) |
 | Knowledge base | 18 mục, soạn từ 5 tài liệu của đề | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Ngưỡng 0.2 tách được 15 câu trong phạm vi (điểm thấp nhất 0.26) và 5 câu ngoài phạm vi (dưới 0.2) |
 
 ## 3. Grounding và an toàn
@@ -77,12 +78,23 @@ trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`) | TODO | TODO | TODO | TODO |
-| 1 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
+| 0 | Baseline: OpenRouter `nvidia/nemotron-3.5-super-vl:free`, Whisper turbo, Piper, `VAD_STOP_SECS=0.2` (phiên `b9df6991`, 9 lượt) | 4.34 (p90 6.75) | TODO | 3/4 | Whisper tự bịa câu "Hãy subscribe…" 3 lần, một lần làm mất câu trả lời. Không ghi nhận được câu ngoài phạm vi |
+| 1 | #0 + LLM Groq `openai/gpt-oss-120b` và prompt chặt hơn (phiên `39e298e6`, 5 lượt) | 2.91 (p90 3.41) | TODO | 4/5 | Nhanh nhất. Sai vì nghe "repo" thành "rồi vô" |
+| 2 | #1 + `VAD_STOP_SECS=0.6` (phiên `e73db334`, 6 lượt) | 3.97 (p90 5.73) | TODO | 3/5 | Chậm hơn khoảng 1 giây. Câu ngập ngừng vẫn bị tách thành hai lượt. Nghe sai "repo" và "key" |
+| 3 | #1 + `STT_HOTWORDS` (phiên `bfe3a3b8`, 6 lượt) | 3.51 (p90 5.05) | TODO | 4/5 | Nghe đúng "repo". Câu về video bị từ chối ở lần hỏi đầu dù nghe đúng, hỏi lại thì đúng |
 
-Kết luận cấu hình chốt và trade-off: TODO
+Baseline không dùng `.env.example` gốc của đề vì không có key OpenAI. "Đúng / tổng" tính theo lần hỏi đầu
+tiên của mỗi câu trong bộ 5 câu: hạn nộp, đặt sai tên repo, tình huống trong video (cố tình ngập ngừng),
+lộ key, giá vàng (ngoài phạm vi). Latency tính trên mọi lượt của phiên, đọc bằng `voice-agent latency`.
+
+**Kết luận:** chốt cấu hình #3.
+
+- Đổi LLM và siết prompt có lợi nhất: #1 giảm 1,43 giây so với baseline. Hai thay đổi này làm cùng lúc
+  nên không tách được phần đóng góp của từng cái.
+- Không giữ `VAD_STOP_SECS=0.6`: thêm khoảng 1 giây mà không sửa được việc tách câu.
+- Giữ hotwords dù trung bình của #3 cao hơn #1 khoảng 0,6 giây. Hotwords sửa đúng từ bị nghe sai, mà
+  nghe sai thì trả lời sai. Mỗi phiên chỉ có 5–6 lượt và các lượt dao động từ 2,3 đến 5,1 giây, nên chưa
+  đủ để kết luận hotwords làm chậm.
 
 ## 5. Failure policy
 

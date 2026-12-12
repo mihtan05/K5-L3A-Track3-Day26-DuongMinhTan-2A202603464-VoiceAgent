@@ -101,7 +101,9 @@ Copy-Item .env.example .env
 
 Nếu PowerShell chặn `Activate.ps1`, chạy `Set-ExecutionPolicy -Scope Process RemoteSigned` rồi kích hoạt lại.
 
-Mở `.env`, thay `OPENAI_API_KEY=sk-replace_me` bằng key thật. Các giá trị khác giữ mặc định.
+Mở `.env`, thay `OPENAI_API_KEY=sk-replace_me` bằng key thật. `.env.example` của repo này là cấu hình
+chốt của bài: LLM qua Groq (điền key Groq), nghe bằng Whisper và nói bằng Piper trên máy, nên cần cài
+thêm `python -m pip install -e ".[dev,local]"`. Muốn dùng OpenAI thì xem ghi chú đầu file `.env.example`.
 
 Kiểm tra:
 

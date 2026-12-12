@@ -78,8 +78,9 @@ Retrieval accuracy: 100% (20/20)
    Còn tồn tại: ở câu 9 và 11 model đôi khi vẫn thêm ý ngoài tài liệu (ví dụ "tạo key mới").
 3. **Whisper tự bịa chữ khi gặp đoạn tiếng ngắn hoặc tiếng ồn.** Phiên baseline `b9df6991` có 3 lượt
    Whisper ghi "Hãy subscribe cho kênh La La School Để không bỏ lỡ những video hấp dẫn". Một lượt
-   trong đó làm mất câu trả lời về lộ API key vì hệ thống tưởng người dùng nói chen. Hướng xử lý:
-   tăng `VAD_STOP_SECS` để câu nói không bị chia thành đoạn ngắn. Kết quả sau khi sửa: TODO
+   trong đó làm mất câu trả lời về lộ API key vì hệ thống tưởng người dùng nói chen. Ba phiên
+   sau không gặp lại, chưa rõ vì sao. Chưa có bản sửa trong code: thử riêng Whisper với đoạn ồn và
+   im lặng thì nó vẫn bịa chữ, nên rủi ro còn. Đề xuất: bỏ qua đoạn nói quá ngắn.
 
 ## 5. Bài nâng cao C: đo latency trước và sau
 

@@ -105,3 +105,25 @@ def test_system_prompt_forbids_extra_advice(base_env):
 def test_system_prompt_calls_tool_for_statements_too(base_env):
     """ "Em lỡ đẩy key lên GitHub rồi" không phải câu hỏi nhưng vẫn phải tra tài liệu."""
     assert "kể một tình huống" in build_system_prompt(load_config(base_env))
+
+
+async def test_tool_call_is_written_to_transcript(base_env, tmp_path):
+    """Không có dòng này thì không phân biệt được lỗi retrieval với lỗi LLM khi đọc transcript."""
+    from types import SimpleNamespace
+
+    from voice_agent.knowledge import KnowledgeBase
+    from voice_agent.transcript import TranscriptLogger, read_transcript
+
+    async def ignore(result):
+        pass
+
+    cfg = load_config(base_env)
+    log = TranscriptLogger("t", log_dir=tmp_path)
+    handler = make_knowledge_handler(KnowledgeBase.from_file(cfg.knowledge_path), cfg, log)
+    for query in ("câu hỏi", "giá vàng"):
+        await handler(SimpleNamespace(arguments={"query": query}, result_callback=ignore))
+    rows = read_transcript(log.path)
+    assert [(r["role"], r["text"], r["top"]) for r in rows] == [
+        ("tool", "câu hỏi", "Câu hỏi?"),
+        ("tool", "giá vàng", None),
+    ]

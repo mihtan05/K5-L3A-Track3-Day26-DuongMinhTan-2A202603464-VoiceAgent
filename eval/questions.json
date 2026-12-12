@@ -5,7 +5,7 @@
   {"question": "một nhóm được mấy bạn", "expect": "Làm nhóm tối đa mấy người?"},
   {"question": "tên repo phải đặt sao cho đúng", "expect": "Đặt tên repo theo mẫu nào?"},
   {"question": "lỡ đặt tên repo sai thì trừ bao nhiêu", "expect": "Đặt sai tên repo bị trừ mấy điểm?"},
-  {"question": "trong video phải quay những tình huống gì", "expect": "Video demo cần có những gì?"},
+  {"question": "trong video phải quay những tình huống gì", "expect": "Video demo phải quay những tình huống gì, cần có những gì?"},
   {"question": "up video lên google drive hay youtube", "expect": "Tải video demo lên đâu và đặt quyền xem thế nào?"},
   {"question": "dung chat gpt lam bai co bi cam khong", "expect": "Có bị cấm dùng AI như Chat GPT hay Claude không?"},
   {"question": "bịa số liệu đo độ trễ thì sao", "expect": "Số liệu latency và transcript bịa đặt bị xử lý thế nào?"},
