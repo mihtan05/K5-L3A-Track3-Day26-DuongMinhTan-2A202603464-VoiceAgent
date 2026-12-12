@@ -16,6 +16,7 @@ import uuid
 from loguru import logger
 from pipecat.adapters.llm.schemas.tools_schema import ToolsSchema
 from pipecat.frames.frames import LLMRunFrame, TTSSpeakFrame
+from pipecat.observers.user_bot_latency_observer import UserBotLatencyObserver
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.worker import PipelineParams, PipelineWorker
 from pipecat.processors.aggregators.llm_context import LLMContext
@@ -29,7 +30,7 @@ from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.turns.user_mute.always_user_mute_strategy import AlwaysUserMuteStrategy
 from pipecat.workers.runner import WorkerRunner
 
-from .config import AgentConfig, load_config
+from .config import API_KEY_ENV, AgentConfig, load_config
 from .knowledge import KnowledgeBase
 from .prompts import build_system_prompt
 from .services import build_llm, build_stt, build_tts, build_vad
@@ -37,9 +38,27 @@ from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handl
 from .transcript import TranscriptLogger
 
 
+def config_line(cfg: AgentConfig) -> str:
+    """Cấu hình của phiên (không có key), để biết số latency thuộc cấu hình nào."""
+    secrets = set(API_KEY_ENV.values())
+    return " | ".join(f"{k}: {v}" for k, v in cfg.summary().items() if k not in secrets)
+
+
+def make_latency_observer(transcript: TranscriptLogger) -> UserBotLatencyObserver:
+    """Ghi latency mỗi lượt: từ lúc người dùng thật sự ngừng nói đến lúc bot bắt đầu nói."""
+    observer = UserBotLatencyObserver()
+
+    @observer.event_handler("on_latency_measured")
+    async def on_latency_measured(observer, secs):
+        transcript.write("latency", f"{secs:.2f}s", secs=round(secs, 3))
+
+    return observer
+
+
 async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: AgentConfig):
     session_id = uuid.uuid4().hex[:8]
     transcript = TranscriptLogger(session_id)
+    transcript.write("config", config_line(cfg))
     kb = KnowledgeBase.from_file(cfg.knowledge_path)
     logger.info("Session {} | KB {} mục | {}", session_id, len(kb), cfg.summary())
 
@@ -74,6 +93,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
         pipeline,
         # enable_metrics: log TTFB/processing time của STT, LLM, TTS -> dùng cho bảng latency.
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+        observers=[make_latency_observer(transcript)],
     )
     runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
     await runner.add_workers(worker)

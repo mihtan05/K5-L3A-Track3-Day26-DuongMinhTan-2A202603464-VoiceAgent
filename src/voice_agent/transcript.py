@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 from pathlib import Path
 
@@ -31,6 +32,12 @@ class TranscriptLogger:
         }
         with self.path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def latency_stats(values: list[float]) -> tuple[float, float]:
+    """(trung bình, p90 theo nearest-rank) của danh sách latency không rỗng."""
+    ordered = sorted(values)
+    return sum(ordered) / len(ordered), ordered[math.ceil(0.9 * len(ordered)) - 1]
 
 
 def read_transcript(path: Path) -> list[dict]:
