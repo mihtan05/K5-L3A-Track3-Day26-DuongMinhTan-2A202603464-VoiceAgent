@@ -137,7 +137,7 @@ voice-agent latency "logs/transcript-*.jsonl"   # latency trung bình và p90 c�
 | Agent | `AGENT_NAME`, `AGENT_PERSONA`, `AGENT_GREETING`, `AGENT_LANGUAGE` | Tên, tính cách, câu chào, ngôn ngữ |
 | Kiến thức | `KNOWLEDGE_PATH`, `KB_TOP_K`, `KB_MIN_SCORE` | File tài liệu, số kết quả, ngưỡng "tìm thấy" |
 | LLM | `LLM_PROVIDER` (`openai`/`anthropic`), `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` | `LLM_BASE_URL` dùng cho endpoint tương thích OpenAI (Groq, OpenRouter, Ollama…) |
-| STT | `STT_PROVIDER` (`openai`/`deepgram`/`whisper`), `STT_MODEL` | Nhận dạng giọng nói |
+| STT | `STT_PROVIDER` (`openai`/`deepgram`/`whisper`), `STT_MODEL`, `STT_HOTWORDS` | Nhận dạng giọng nói |
 | TTS | `TTS_PROVIDER` (`openai`/`cartesia`/`piper`), `TTS_MODEL`, `TTS_VOICE`, `TTS_SPEED`, `TTS_INSTRUCTIONS` | Giọng đọc |
 | Turn-taking | `VAD_STOP_SECS`, `VAD_CONFIDENCE`, `ALLOW_INTERRUPTIONS` | Khi nào coi là nói xong, có cho ngắt lời không |
 

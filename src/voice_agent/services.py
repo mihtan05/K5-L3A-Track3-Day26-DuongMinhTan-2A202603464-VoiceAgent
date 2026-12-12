@@ -55,7 +55,11 @@ def build_stt(cfg: AgentConfig):
 
         return WhisperSTTService(
             compute_type="auto",  # GPU nếu có, không thì CPU; chọn kiểu số nhanh nhất
-            settings=WhisperSTTService.Settings(model=model, language=_language(cfg.language)),
+            settings=WhisperSTTService.Settings(
+                model=model,
+                language=_language(cfg.language),
+                hotwords=cfg.stt_hotwords or None,
+            ),
         )
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
 

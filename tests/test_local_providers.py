@@ -65,3 +65,18 @@ def test_piper_service_uses_voice_and_speed(local_env, monkeypatch):
     tts = build_tts(load_config({**local_env, "TTS_SPEED": "1.25"}))
     assert tts._voice.name == "vi_VN-vais1000-medium.onnx"
     assert tts._settings.length_scale == pytest.approx(0.8)  # nhanh hơn = âm tiết ngắn hơn
+
+
+def test_whisper_receives_hotwords(local_env, monkeypatch):
+    whisper = pytest.importorskip("pipecat.services.whisper.stt")
+    from voice_agent.services import build_stt
+
+    monkeypatch.setattr(whisper, "WhisperModel", lambda name, **kw: SimpleNamespace())
+    assert build_stt(load_config(local_env))._settings.hotwords is None
+    stt = build_stt(load_config({**local_env, "STT_HOTWORDS": "repo GitHub"}))
+    assert stt._settings.hotwords == "repo GitHub"
+
+
+def test_hotwords_shown_in_summary(local_env):
+    cfg = load_config({**local_env, "STT_HOTWORDS": "repo GitHub"})
+    assert "repo GitHub" in cfg.summary()["stt"]
