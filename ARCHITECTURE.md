@@ -91,7 +91,7 @@ Kết luận cấu hình chốt và trade-off: TODO
 | Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | TODO |
 | STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
 | Người dùng ngắt lời | Bot dừng nói và nghe câu mới (`ALLOW_INTERRUPTIONS=true`), lượt bị ngắt ghi `interrupted: true` | TODO |
-| Provider lỗi 401/429/timeout | `voice-agent check --online` báo trước khi chạy. Nếu lỗi giữa phiên: Pipecat thử kết nối lại, gửi lỗi về trang client, server không dừng | Đã thử 401 với key sai: `check` báo "key bị từ chối (HTTP 401)"; trong phiên, TTS báo `invalid_api_key`, thử kết nối lại nhưng thất bại, người dùng không nghe thấy gì. Chưa thử 429 và timeout |
+| Provider lỗi 401/429/timeout | `voice-agent check --online` báo trước khi chạy. Nếu lỗi giữa phiên: Pipecat thử kết nối lại, gửi lỗi về trang client, server không dừng | Đã thử 401 với key sai: `check` báo "key bị từ chối (HTTP 401)"; trong phiên, TTS báo `invalid_api_key`, thử kết nối lại nhưng thất bại, người dùng không nghe thấy gì. 429: đã gặp khi hết 50 lượt miễn phí mỗi ngày của OpenRouter (API trả HTTP 429), phải đổi sang Groq. Chưa thử timeout |
 | Người dùng im lặng lâu | Bot chờ, không tự nói | TODO |
 
 ## 6. Reproducibility

@@ -91,3 +91,17 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+
+
+def test_tool_asks_for_verbatim_query():
+    """LLM tự thêm từ như "Lab Day 26" vào query làm loãng điểm tìm kiếm, gây trượt oan."""
+    assert "nguyên văn" in knowledge_tool_schema().properties["query"]["description"]
+
+
+def test_system_prompt_forbids_extra_advice(base_env):
+    assert "không thêm lời khuyên" in build_system_prompt(load_config(base_env))
+
+
+def test_system_prompt_calls_tool_for_statements_too(base_env):
+    """ "Em lỡ đẩy key lên GitHub rồi" không phải câu hỏi nhưng vẫn phải tra tài liệu."""
+    assert "kể một tình huống" in build_system_prompt(load_config(base_env))

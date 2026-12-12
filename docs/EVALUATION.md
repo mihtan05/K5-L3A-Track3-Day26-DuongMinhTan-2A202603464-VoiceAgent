@@ -66,7 +66,20 @@ Retrieval accuracy: 100% (20/20)
    với câu có trong tài liệu; bản 3B còn tự bịa các bước xử lý khi lộ key. Nguyên nhân là model bỏ qua
    quy tắc trong prompt, không phải lỗi retrieval. Cách xử lý: chọn LLM gọi tool ổn định và kiểm tra
    dòng `tool=search_knowledge` trong log trước khi đánh giá bằng giọng nói.
-3. TODO
+   Thử tiếp trên Groq, vẫn bằng chữ, đủ 20 câu:
+
+   | Model và prompt | Gọi tool | Lấy đúng mục hoặc từ chối đúng ở bước tìm kiếm |
+   | --- | ---: | --- |
+   | `qwen/qwen3.8-27b`, prompt gốc | 6/20 | Loại: 3 câu lỗi gọi tool, bịa mẫu tên repo |
+   | `openai/gpt-oss-120b`, prompt gốc | 20/20 | 17/20. Model tự chèn "Lab Day 26" vào query nên trượt câu 3, 4, 15 |
+   | `openai/gpt-oss-120b`, yêu cầu chép nguyên văn query | 18/20 | Hết trượt, nhưng câu 10 và 11 (kể tình huống, không phải câu hỏi) không gọi tool |
+   | `openai/gpt-oss-120b`, thêm quy tắc cho câu kể tình huống | 20/20 | 20/20, chạy hai lượt |
+
+   Còn tồn tại: ở câu 9 và 11 model đôi khi vẫn thêm ý ngoài tài liệu (ví dụ "tạo key mới").
+3. **Whisper tự bịa chữ khi gặp đoạn tiếng ngắn hoặc tiếng ồn.** Phiên baseline `b9df6991` có 3 lượt
+   Whisper ghi "Hãy subscribe cho kênh La La School Để không bỏ lỡ những video hấp dẫn". Một lượt
+   trong đó làm mất câu trả lời về lộ API key vì hệ thống tưởng người dùng nói chen. Hướng xử lý:
+   tăng `VAD_STOP_SECS` để câu nói không bị chia thành đoạn ngắn. Kết quả sau khi sửa: TODO
 
 ## 5. Bài nâng cao C: đo latency trước và sau
 
