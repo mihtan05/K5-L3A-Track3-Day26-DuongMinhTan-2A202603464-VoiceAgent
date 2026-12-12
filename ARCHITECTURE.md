@@ -97,7 +97,9 @@ Kết luận cấu hình chốt và trade-off: TODO
 ## 6. Reproducibility
 
 - Python 3.12.10, `pipecat-ai` 1.18.0, Windows 11, server chạy local.
-- Cài đặt: `python -m pip install -e ".[dev]"`, copy `.env.example` thành `.env`, điền key.
+- Cài đặt: `python -m pip install -e ".[dev,local]"` (`local` là Whisper và Piper chạy trên máy), copy
+  `.env.example` thành `.env`, điền key.
+- Phần cứng: Ryzen 5 5600H, 16 GB RAM, RTX 3050 Laptop 4 GB (Whisper chạy trên GPU).
 - Chạy: `voice-agent run`, mở <http://localhost:7860/client>.
 - Kiểm tra offline: `voice-agent eval` và `pytest -q`.
 - Đọc latency: `voice-agent latency "logs/transcript-*.jsonl"`.
