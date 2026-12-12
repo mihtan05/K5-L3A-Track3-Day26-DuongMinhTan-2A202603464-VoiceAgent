@@ -88,6 +88,11 @@ Kiểm tra nhanh một câu: `voice-agent ask "câu hỏi"` → xem điểm củ
 | Endpoint tương thích OpenAI (Groq, OpenRouter, Ollama local) | `LLM_BASE_URL=...`, `LLM_MODEL=...`, `OPENAI_API_KEY=<key của endpoint đó>` |
 | Deepgram STT | `STT_PROVIDER=deepgram`, `STT_MODEL=nova-3`, `DEEPGRAM_API_KEY=...` |
 | Cartesia TTS | `TTS_PROVIDER=cartesia`, `TTS_VOICE=<voice id UUID>`, `CARTESIA_API_KEY=...` |
+| STT chạy trên máy, không cần key | `STT_PROVIDER=whisper`, `STT_MODEL=small` hoặc `deepdml/faster-whisper-large-v3-turbo-ct2` |
+| TTS chạy trên máy, không cần key | `TTS_PROVIDER=piper`, `TTS_MODEL=` (để trống), `TTS_VOICE=vi_VN-vais1000-medium` |
+
+Whisper và Piper cần cài thêm: `python -m pip install -e ".[dev,local]"`. Model tự tải ở lần chạy đầu
+(bản turbo khoảng 1,6 GB). Nên có GPU NVIDIA: trên CPU, bản `small` mất khoảng 4 giây mỗi câu.
 
 Lưu ý: endpoint tương thích OpenAI phải hỗ trợ **function calling**, nếu không agent sẽ
 không gọi được `search_knowledge`. Kiểm tra từng provider có hỗ trợ tiếng Việt trước khi chọn.

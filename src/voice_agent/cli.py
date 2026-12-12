@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .config import PROJECT_ROOT, ConfigError, load_config
+from .config import API_KEY_ENV, PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
 from .tools import search_knowledge
@@ -45,7 +45,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"\n✓ Cấu hình hợp lệ. Knowledge base: {len(kb)} mục.")
     if args.online:
         failed = 0
-        for provider in sorted(cfg.required_providers()):
+        for provider in sorted(cfg.required_providers() & API_KEY_ENV.keys()):
             ok, detail = ping_provider(cfg, provider)
             failed += not ok
             print(f"{'✓' if ok else '✗'} {provider}: {detail}")

@@ -1,0 +1,67 @@
+"""STT whisper và TTS piper chạy trên máy, không cần API key."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+from voice_agent.cli import main
+from voice_agent.config import ConfigError, load_config
+
+
+@pytest.fixture
+def local_env(base_env):
+    return {
+        **base_env,
+        "STT_PROVIDER": "whisper",
+        "TTS_PROVIDER": "piper",
+        "TTS_VOICE": "vi_VN-vais1000-medium",
+    }
+
+
+def test_local_providers_need_no_extra_key(local_env):
+    cfg = load_config(local_env)
+    cfg.validate()
+    assert cfg.model_for("stt") == "small"
+    assert "whisper:small" in cfg.summary()["stt"]
+
+
+def test_piper_rejects_cloud_voice(local_env):
+    with pytest.raises(ConfigError, match="TTS_VOICE với piper"):
+        load_config({**local_env, "TTS_VOICE": "marin"}).validate()
+
+
+def test_check_online_skips_local_providers(local_env, monkeypatch, capsys):
+    for key, value in local_env.items():
+        monkeypatch.setenv(key, value)
+    pinged = []
+    monkeypatch.setattr(
+        "voice_agent.cli.ping_provider", lambda cfg, p: pinged.append(p) or (True, "key hợp lệ")
+    )
+    assert main(["check", "--online"]) == 0
+    assert pinged == ["openai"]
+
+
+def test_whisper_service_uses_configured_model_and_language(local_env, monkeypatch):
+    whisper = pytest.importorskip("pipecat.services.whisper.stt")
+    from voice_agent.services import build_stt
+
+    loaded = []
+    monkeypatch.setattr(
+        whisper, "WhisperModel", lambda name, **kw: loaded.append(name) or SimpleNamespace()
+    )
+    stt = build_stt(load_config({**local_env, "STT_MODEL": "medium"}))
+    assert loaded == ["medium"]
+    assert stt._settings.language == "vi"
+
+
+def test_piper_service_uses_voice_and_speed(local_env, monkeypatch):
+    piper = pytest.importorskip("pipecat.services.piper.tts")
+    from voice_agent.services import build_tts
+
+    monkeypatch.setattr(piper, "download_voice", lambda *a, **kw: None)
+    monkeypatch.setattr(piper.PiperVoice, "load", lambda path, **kw: path)
+    tts = build_tts(load_config({**local_env, "TTS_SPEED": "1.25"}))
+    assert tts._voice.name == "vi_VN-vais1000-medium.onnx"
+    assert tts._settings.length_scale == pytest.approx(0.8)  # nhanh hơn = âm tiết ngắn hơn

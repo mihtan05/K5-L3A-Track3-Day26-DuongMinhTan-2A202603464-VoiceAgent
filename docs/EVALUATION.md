@@ -61,7 +61,11 @@ Retrieval accuracy: 100% (20/20)
    Đã sửa ở knowledge base, giữ nguyên câu hỏi, rồi thêm một câu ngoài phạm vi: 20/20. Cách sửa này
    chỉ vá từng cách nói. Từ đồng nghĩa chưa có trong heading vẫn có thể trượt; muốn xử lý tận gốc
    cần tìm kiếm bằng embedding.
-2. TODO
+2. **LLM nhỏ không gọi tool.** Thử bằng chữ 6 câu với `qwen2.5:3b` và `qwen2.5:7b` trên Ollama, cùng
+   prompt và tool của agent: cả hai không gọi `search_knowledge` lần nào. Chúng báo "chưa có thông tin"
+   với câu có trong tài liệu; bản 3B còn tự bịa các bước xử lý khi lộ key. Nguyên nhân là model bỏ qua
+   quy tắc trong prompt, không phải lỗi retrieval. Cách xử lý: chọn LLM gọi tool ổn định và kiểm tra
+   dòng `tool=search_knowledge` trong log trước khi đánh giá bằng giọng nói.
 3. TODO
 
 ## 5. Bài nâng cao C: đo latency trước và sau

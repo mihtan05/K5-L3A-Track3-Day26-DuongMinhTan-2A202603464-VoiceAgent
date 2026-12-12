@@ -17,6 +17,6 @@ Link video: <dán link Google Drive vào đây>
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| Claude Code (Claude Opus 5.5) | Lập kế hoạch; soạn `knowledge/faq.md` từ tài liệu của đề và `eval/questions.json`; viết code và test đo latency (bài nâng cao C); soạn `ARCHITECTURE.md` và khung `docs/EVALUATION.md` |
+| Claude Code (Claude Opus 5.5) | Lập kế hoạch; soạn `knowledge/faq.md` từ tài liệu của đề và `eval/questions.json`; viết code và test đo latency (bài nâng cao C); thêm provider Whisper và Piper chạy trên máy; soạn `ARCHITECTURE.md` và khung `docs/EVALUATION.md` |
 
 Không dùng AI thì ghi "Không sử dụng".

@@ -14,6 +14,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# STT/TTS chạy trên máy, không cần API key.
+local = [
+    "pipecat-ai[whisper,piper]>=1.18,<2",
+    "nvidia-cublas-cu12; sys_platform == 'win32'",
+]
 dev = ["pytest>=8.4,<9", "pytest-asyncio>=1.0,<2", "ruff>=0.12,<1"]
 
 [project.scripts]

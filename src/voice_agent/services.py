@@ -7,6 +7,9 @@ Constructor của Pipecat không mở kết nối mạng, nên test được v�
 
 from __future__ import annotations
 
+import os
+import sysconfig
+from pathlib import Path
 from typing import Any
 
 from .config import AgentConfig
@@ -41,6 +44,18 @@ def build_stt(cfg: AgentConfig):
             settings=DeepgramSTTService.Settings(
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),
+        )
+    if cfg.stt_provider == "whisper":
+        from pipecat.services.whisper.stt import WhisperSTTService
+
+        # Windows không tự tìm thấy DLL CUDA cài bằng pip (nvidia-cublas-cu12).
+        cublas = Path(sysconfig.get_path("purelib"), "nvidia", "cublas", "bin")
+        if cublas.is_dir() and str(cublas) not in os.environ["PATH"]:
+            os.environ["PATH"] = f"{cublas}{os.pathsep}{os.environ['PATH']}"
+
+        return WhisperSTTService(
+            compute_type="auto",  # GPU nếu có, không thì CPU; chọn kiểu số nhanh nhất
+            settings=WhisperSTTService.Settings(model=model, language=_language(cfg.language)),
         )
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
 
@@ -94,6 +109,12 @@ def build_tts(cfg: AgentConfig):
             settings=CartesiaTTSService.Settings(
                 **_drop_empty(model=model, voice=cfg.tts_voice, language=_language(cfg.language))
             ),
+        )
+    if cfg.tts_provider == "piper":
+        from pipecat.services.piper.tts import PiperTTSService
+
+        return PiperTTSService(
+            settings=PiperTTSService.Settings(voice=cfg.tts_voice, length_scale=1 / cfg.tts_speed),
         )
     raise ValueError(f"TTS provider không hỗ trợ: {cfg.tts_provider}")
 
