@@ -2,7 +2,7 @@
 
 ## Người nộp
 
-- Họ tên và MSSV (hoặc tên nhóm): Duong Minh Tan, 2A202603464
+- Họ tên và MSSV (hoặc tên nhóm): Dương Minh Tân, 2A202603464
 - Lớp (L3A / L3B): L3A
 - Domain đã chọn: Quy định của Lab Day 26 Voice Agent
 
