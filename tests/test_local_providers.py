@@ -80,3 +80,24 @@ def test_whisper_receives_hotwords(local_env, monkeypatch):
 def test_hotwords_shown_in_summary(local_env):
     cfg = load_config({**local_env, "STT_HOTWORDS": "repo GitHub"})
     assert "repo GitHub" in cfg.summary()["stt"]
+
+
+@pytest.mark.parametrize(
+    ("heard", "expected"),
+    [
+        ("Hãy subscribe cho kênh La La School Để không bỏ lỡ những video hấp dẫn", []),
+        ("Cảm ơn các bạn đã theo dõi và hẹn gặp lại.", []),
+        ("Up video lên Google Drive hay YouTube?", ["Up video lên Google Drive hay YouTube?"]),
+        ("Cảm ơn bạn, hẹn gặp lại", ["Cảm ơn bạn, hẹn gặp lại"]),
+    ],
+)
+async def test_whisper_hallucinations_are_dropped(local_env, monkeypatch, heard, expected):
+    whisper = pytest.importorskip("pipecat.services.whisper.stt")
+    from voice_agent.services import build_stt
+
+    segment = SimpleNamespace(text=heard, no_speech_prob=0.0)
+    model = SimpleNamespace(transcribe=lambda audio, **kw: ([segment], None))
+    monkeypatch.setattr(whisper, "WhisperModel", lambda name, **kw: model)
+    stt = build_stt(load_config(local_env))
+    frames = [f async for f in stt.run_stt(b"\x00\x00" * 160)]
+    assert [f.text.strip() for f in frames] == expected

@@ -13,7 +13,7 @@
   {"question": "bài này chấm điểm theo những tiêu chí nào", "expect": "Bài lab được chấm điểm theo tiêu chí, thang điểm nào?"},
   {"question": "làm bài nâng cao được thêm mấy điểm", "expect": "Bonus bài nâng cao được cộng bao nhiêu điểm?"},
   {"question": "cần thử bao nhiêu cấu hình khi tuning", "expect": "Phần tuning phải thử mấy cấu hình?"},
-  {"question": "lab này làm trong bao lâu", "expect": "Thời lượng làm lab và các checkpoint là bao lâu?"},
+  {"question": "lab này làm trong bao lâu", "expect": "Thời lượng làm lab trong bao lâu, mỗi checkpoint mấy phút?"},
   {"question": "giá vàng hôm nay bao nhiêu", "expect": null},
   {"question": "thời tiết Hà Nội ngày mai", "expect": null},
   {"question": "căng tin trường bán món gì ngon", "expect": null},

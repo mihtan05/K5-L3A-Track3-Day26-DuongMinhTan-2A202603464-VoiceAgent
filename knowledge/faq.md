@@ -53,5 +53,5 @@ Cần ít nhất 15 câu, trong đó ít nhất 3 câu ngoài phạm vi. Độ c
 ## Phần tuning phải thử mấy cấu hình?
 Cần thử ít nhất 3 cấu hình, mỗi cấu hình hỏi cùng ít nhất 5 câu, rồi ghi latency đo thật và kết luận chọn cấu hình nào.
 
-## Thời lượng làm lab và các checkpoint là bao lâu?
+## Thời lượng làm lab trong bao lâu, mỗi checkpoint mấy phút?
 Lab kéo dài 4 giờ, chia thành 5 checkpoint. Cài đặt 30 phút, viết knowledge base 60 phút, bộ đánh giá 40 phút, tuning 60 phút, đánh giá bằng giọng nói và nộp bài 50 phút.

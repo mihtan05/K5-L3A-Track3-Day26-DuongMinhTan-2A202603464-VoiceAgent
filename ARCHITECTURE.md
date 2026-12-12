@@ -51,7 +51,7 @@ trình duyệt.
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| STT | Whisper `large-v3-turbo` chạy trên GPU của máy | `STT_HOTWORDS=repo API key GitHub deadline video` | Miễn phí, khoảng 0,5 giây mỗi câu. Hotwords giúp nghe đúng "repo", từ bị sai ở #1 và #2 |
+| STT | Whisper `large-v3-turbo` chạy trên GPU của máy | `STT_HOTWORDS=repo API key GitHub lab tuning nâng cao` (lúc tuning #3: `repo API key GitHub deadline video`) | Miễn phí, khoảng 0,5 giây mỗi câu. Hotwords giúp nghe đúng "repo", từ bị sai ở #1 và #2 |
 | LLM | Groq `openai/gpt-oss-120b` | `temperature=0.3`, `max_tokens=300` | Gọi tool 20/20 câu khi thử bằng chữ, trong khi `qwen2.5` và `qwen3.8-27b` bỏ qua tool. Hạn mức 1.000 lượt/ngày so với 50 của OpenRouter |
 | TTS | Piper `vi_VN-vais1000-medium` chạy trên CPU | `TTS_SPEED=1.0` | Miễn phí, không phụ thuộc mạng. Đổi lại giọng máy móc và đọc từ tiếng Anh chưa chuẩn |
 | VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.7`, cho phép ngắt lời | Tăng lên 0,6 giây làm chậm hơn mà câu ngập ngừng vẫn bị tách (#2) |
@@ -78,14 +78,17 @@ trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline: OpenRouter `nvidia/nemotron-3.5-super-vl:free`, Whisper turbo, Piper, `VAD_STOP_SECS=0.2` (phiên `b9df6991`, 9 lượt) | 4.34 (p90 6.75) | TODO | 3/4 | Whisper tự bịa câu "Hãy subscribe…" 3 lần, một lần làm mất câu trả lời. Không ghi nhận được câu ngoài phạm vi |
-| 1 | #0 + LLM Groq `openai/gpt-oss-120b` và prompt chặt hơn (phiên `39e298e6`, 5 lượt) | 2.91 (p90 3.41) | TODO | 4/5 | Nhanh nhất. Sai vì nghe "repo" thành "rồi vô" |
-| 2 | #1 + `VAD_STOP_SECS=0.6` (phiên `e73db334`, 6 lượt) | 3.97 (p90 5.73) | TODO | 3/5 | Chậm hơn khoảng 1 giây. Câu ngập ngừng vẫn bị tách thành hai lượt. Nghe sai "repo" và "key" |
-| 3 | #1 + `STT_HOTWORDS` (phiên `bfe3a3b8`, 6 lượt) | 3.51 (p90 5.05) | TODO | 4/5 | Nghe đúng "repo". Câu về video bị từ chối ở lần hỏi đầu dù nghe đúng, hỏi lại thì đúng |
+| 0 | Baseline: OpenRouter `nvidia/nemotron-3.5-super-vl:free`, Whisper turbo, Piper, `VAD_STOP_SECS=0.2` (phiên `b9df6991`, 9 lượt) | 4.34 (p90 6.75) | 1 | 3/4 | Whisper tự bịa câu "Hãy subscribe…" 3 lần, một lần làm mất câu trả lời. Không ghi nhận được câu ngoài phạm vi |
+| 1 | #0 + LLM Groq `openai/gpt-oss-120b` và prompt chặt hơn (phiên `39e298e6`, 5 lượt) | 2.91 (p90 3.41) | 0 | 4/5 | Nhanh nhất. Sai vì nghe "repo" thành "rồi vô" |
+| 2 | #1 + `VAD_STOP_SECS=0.6` (phiên `e73db334`, 6 lượt) | 3.97 (p90 5.73) | 1 | 3/5 | Chậm hơn khoảng 1 giây. Câu ngập ngừng vẫn bị tách thành hai lượt. Nghe sai "repo" và "key" |
+| 3 | #1 + `STT_HOTWORDS` (phiên `bfe3a3b8`, 6 lượt) | 3.51 (p90 5.05) | 0 | 4/5 | Nghe đúng "repo". Câu về video bị từ chối ở lần hỏi đầu dù nghe đúng, hỏi lại thì đúng |
 
 Baseline không dùng `.env.example` gốc của đề vì không có key OpenAI. "Đúng / tổng" tính theo lần hỏi đầu
 tiên của mỗi câu trong bộ 5 câu: hạn nộp, đặt sai tên repo, tình huống trong video (cố tình ngập ngừng),
 lộ key, giá vàng (ngoài phạm vi). Latency tính trên mọi lượt của phiên, đọc bằng `voice-agent latency`.
+
+"Số lần bị cắt lời" đếm từ transcript: câu bị tách thành hai lượt, hoặc câu trả lời bị mất vì hệ thống tưởng
+có người nói chen.
 
 **Kết luận:** chốt cấu hình #3.
 
@@ -100,11 +103,11 @@ lộ key, giá vàng (ngoài phạm vi). Latency tính trên mọi lượt của
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
-| Người dùng ngắt lời | Bot dừng nói và nghe câu mới (`ALLOW_INTERRUPTIONS=true`), lượt bị ngắt ghi `interrupted: true` | TODO |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Có. 4/5 câu bằng giọng nói từ chối đúng; câu 20 bot im lặng |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | Có. Nói "Cái đó bao nhiêu?" thì bot hỏi lại một câu ngắn |
+| Người dùng ngắt lời | Bot dừng nói và nghe câu mới (`ALLOW_INTERRUPTIONS=true`), lượt bị ngắt ghi `interrupted: true` | Có. Phiên `b9df6991`: bot dừng giữa câu, transcript ghi `interrupted: true` |
 | Provider lỗi 401/429/timeout | `voice-agent check --online` báo trước khi chạy. Nếu lỗi giữa phiên: Pipecat thử kết nối lại, gửi lỗi về trang client, server không dừng | Đã thử 401 với key sai: `check` báo "key bị từ chối (HTTP 401)"; trong phiên, TTS báo `invalid_api_key`, thử kết nối lại nhưng thất bại, người dùng không nghe thấy gì. 429: đã gặp khi hết 50 lượt miễn phí mỗi ngày của OpenRouter (API trả HTTP 429), phải đổi sang Groq. Chưa thử timeout |
-| Người dùng im lặng lâu | Bot chờ, không tự nói | TODO |
+| Người dùng im lặng lâu | Bot chờ, không tự nói | Có. Im lặng 64 giây ở phiên `77432ac2`, bot không tự nói |
 
 ## 6. Reproducibility
 
@@ -115,4 +118,4 @@ lộ key, giá vàng (ngoài phạm vi). Latency tính trên mọi lượt của
 - Chạy: `voice-agent run`, mở <http://localhost:7860/client>.
 - Kiểm tra offline: `voice-agent eval` và `pytest -q`.
 - Đọc latency: `voice-agent latency "logs/transcript-*.jsonl"`.
-- Mạng và tai nghe/micro khi đo: TODO
+- Khi đo: dùng tai nghe, server và trình duyệt trên cùng một máy; LLM gọi qua Internet tới Groq.

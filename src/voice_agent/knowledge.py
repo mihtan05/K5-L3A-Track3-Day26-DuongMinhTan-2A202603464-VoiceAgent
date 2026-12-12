@@ -26,7 +26,8 @@ from pathlib import Path
 # Âm tiết quá phổ biến, không mang nghĩa khi so khớp (đã bỏ dấu).
 _STOPWORD_TEXT = (
     "la gi cua va co khong the nao nhu cho voi duoc mot cac nhung toi minh ban "
-    "em anh chi a oi nhe ha vay thi ma de o tai sao bao nhieu hay lam ra"
+    "em anh chi a oi nhe ha vay thi ma de o tai sao bao nhieu hay lam ra "
+    "lab day 26"  # tên lab: có ở khắp tài liệu, không giúp phân biệt mục
 )
 STOPWORDS = frozenset(_STOPWORD_TEXT.split(" "))
 

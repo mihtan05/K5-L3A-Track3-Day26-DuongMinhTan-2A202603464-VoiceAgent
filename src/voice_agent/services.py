@@ -46,16 +46,16 @@ def build_stt(cfg: AgentConfig):
             ),
         )
     if cfg.stt_provider == "whisper":
-        from pipecat.services.whisper.stt import WhisperSTTService
+        from .whisper_stt import FilteredWhisperSTTService
 
         # Windows không tự tìm thấy DLL CUDA cài bằng pip (nvidia-cublas-cu12).
         cublas = Path(sysconfig.get_path("purelib"), "nvidia", "cublas", "bin")
         if cublas.is_dir() and str(cublas) not in os.environ["PATH"]:
             os.environ["PATH"] = f"{cublas}{os.pathsep}{os.environ['PATH']}"
 
-        return WhisperSTTService(
+        return FilteredWhisperSTTService(
             compute_type="auto",  # GPU nếu có, không thì CPU; chọn kiểu số nhanh nhất
-            settings=WhisperSTTService.Settings(
+            settings=FilteredWhisperSTTService.Settings(
                 model=model,
                 language=_language(cfg.language),
                 hotwords=cfg.stt_hotwords or None,

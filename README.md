@@ -155,6 +155,7 @@ src/voice_agent/
 ├── tools.py       # tool search_knowledge cho function calling
 ├── prompts.py     # system prompt cho voice (ngắn, không markdown, bắt buộc grounding)
 ├── services.py    # factory STT / LLM / TTS / VAD theo provider
+├── whisper_stt.py # Whisper trên máy, bỏ câu Whisper tự bịa
 ├── bot.py         # pipeline Pipecat + transcript
 ├── evaluation.py  # đánh giá retrieval offline
 └── cli.py         # voice-agent check | ask | eval | run | submission-check

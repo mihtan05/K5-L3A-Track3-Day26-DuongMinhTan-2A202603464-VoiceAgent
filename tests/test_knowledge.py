@@ -59,3 +59,10 @@ def test_project_knowledge_base_is_valid():
     assert len(kb) >= 5
     questions = [e.question for e in kb.entries]
     assert len(questions) == len(set(questions)), "Có câu hỏi bị trùng heading"
+
+
+def test_lab_name_in_query_does_not_dilute_score():
+    """LLM hay chèn "Lab Day 26" vào query, dù tên lab không giúp phân biệt mục."""
+    kb = KnowledgeBase(parse_markdown(KB_TEXT))
+    plain, padded = (kb.search(q)[0].score for q in ("giờ mở cửa", "giờ mở cửa Lab Day 26"))
+    assert padded == plain
