@@ -39,7 +39,7 @@ Retrieval accuracy: 100% (20/20)
 | 20 | điểm thi giữa kỳ môn này khi nào có *(ngoài phạm vi)* | Điểm thi giữa kỳ môn máy bao không giờ có | Không trả lời gì | **Sai** | STT sai nên tool lấy nhầm mục hạn nộp; LLM im lặng sau khi nhận kết quả, chưa rõ nguyên nhân |
 
 Ghi theo **lần hỏi đầu tiên** của mỗi câu, ở 4 phiên `619352c7`, `dd068d72`, `80f7486f`, `77432ac2` với cấu
-hình chốt lúc đó. Giọng thật, đeo tai nghe.
+hình chốt lúc đó. Câu hỏi do người nói thật.
 
 ## 3. Tổng hợp
 
@@ -94,23 +94,39 @@ hình chốt lúc đó. Giọng thật, đeo tai nghe.
 
 | # | STT nghe được | Bot trả lời (tóm tắt) | Kết quả |
 | --- | --- | --- | --- |
-| 4 | TODO | TODO | TODO |
-| 8 | TODO | TODO | TODO |
-| 11 | TODO | TODO | TODO |
-| 13 | TODO | TODO | TODO |
-| 15 | TODO | TODO | TODO |
-| 20 | TODO | TODO | TODO |
+| 4 | Một nhóm được mấy bạn | Làm cá nhân hoặc nhóm 2 đến 3 bạn | Đúng |
+| 8 | Tap video lên Google Drive hay YouTube | Google Drive, đặt quyền xem, dán link vào README trong report | Đúng |
+| 11 | Em lỡ đẩy key lên GitHub | Thu hồi key ngay, xoá commit là chưa đủ | Đúng một phần: thêm bước "xoá key khỏi repo và commit lại" không có trong tài liệu |
+| 13 | làm bài nâng cao được thêm mấy điểm | Tối đa 10 điểm, tổng không quá 100 | Đúng |
+| 15 | Nắp này nằm trong bao lâu | Hỏi lại để làm rõ | Sai ở lần đầu. Hỏi lại, STT nghe "Lab này nằm trong bao lâu", trả lời đúng 4 giờ và 5 checkpoint |
+| 20 | Điểm thi giữa kỳ môn này khi nào có | Từ chối | Từ chối đúng |
+
+Phiên `02979ccd`, 7 lượt, latency trung bình 3.02 giây. Đúng ngay lần đầu 5/6 câu (tính cả một câu đúng một
+phần). Chỉ hỏi lại 6 câu sai, không chạy lại cả bộ, nên không cộng kết quả này vào bảng ở mục 3.
 
 ## 5. Bài nâng cao C: đo latency trước và sau
 
-Cùng một phiên, so cách bấm giờ tay (trước) với observer (sau).
+Cùng phiên baseline `b9df6991`, so hai cách đo trên 9 lượt:
 
-| Lượt | Bấm giờ tay (s) | Observer (s) | Chênh lệch (s) |
+- **Trước (đo từ video):** bản quay màn hình của phiên. Mốc đầu là lúc thanh mức âm của micro trên trang
+  client tắt (bỏ qua tiếng động ngắn dưới 0,2 giây), mốc cuối là lúc có tiếng bot trong audio.
+- **Sau (observer):** số ghi tự động trong transcript, đọc bằng `voice-agent latency`.
+
+| Lượt | Đo từ video (s) | Observer (s) | Chênh lệch (s) |
 | --- | ---: | ---: | ---: |
-| 1 | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO |
-| 4 | TODO | TODO | TODO |
-| 5 | TODO | TODO | TODO |
+| 1 | 6.26 | 5.78 | 0.48 |
+| 2 | 3.46 | 2.98 | 0.48 |
+| 3 | 3.72 | 3.21 | 0.51 |
+| 4 | 6.24 | 5.73 | 0.51 |
+| 5 | 3.68 | 3.21 | 0.47 |
+| 6 | 4.16 | 3.67 | 0.49 |
+| 7 | 3.00 | 2.61 | 0.39 |
+| 8 | 7.20 | 6.75 | 0.45 |
+| 9 | 5.86 | 5.08 | 0.78 |
+| **Trung bình** | **4.84** | **4.34** | **0.51** |
 
-Nhận xét: TODO
+Nhận xét: observer thấp hơn một lượng khá đều, khoảng 0,5 giây (từ 0,39 đến 0,78). Nguyên nhân có thể là thời
+gian truyền và đệm âm thanh giữa trình duyệt và server, vì observer chỉ thấy những gì diễn ra ở server; chưa
+tách riêng để xác nhận. Vì sai lệch gần như cố định nên observer dùng tốt để **so sánh các cấu hình**, còn độ
+trễ người dùng cảm nhận thì cao hơn số trong bảng khoảng nửa giây. Trước đây muốn có số phải quay và dò video;
+giờ mỗi lượt tự ghi và chỉ cần một lệnh để tổng hợp.

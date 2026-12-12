@@ -44,8 +44,8 @@ vào transcript. `voice-agent latency "logs/transcript-*.jsonl"` in trung bình 
 Đề gợi ý đo từ `UserStoppedSpeakingFrame`. Frame này chỉ phát ra **sau khi** VAD và smart-turn đã kết
 luận hết lượt, nên số đo sẽ thiếu đúng phần mà `VAD_STOP_SECS` điều khiển. Observer này lấy
 `VADUserStoppedSpeakingFrame.timestamp - stop_secs`, tức lúc người dùng thật sự ngừng nói, tới
-`BotStartedSpeakingFrame`. Giới hạn: đo ở phía server, chưa gồm thời gian mạng và bộ đệm loa của
-trình duyệt.
+`BotStartedSpeakingFrame`. Giới hạn: đo ở phía server. So với bản quay màn hình, số đo thấp hơn độ trễ
+thực tế khoảng 0,5 giây, khá đều giữa các lượt (xem `docs/EVALUATION.md` mục 5).
 
 ## 2. Thành phần và cấu hình chốt
 
@@ -118,4 +118,4 @@ có người nói chen.
 - Chạy: `voice-agent run`, mở <http://localhost:7860/client>.
 - Kiểm tra offline: `voice-agent eval` và `pytest -q`.
 - Đọc latency: `voice-agent latency "logs/transcript-*.jsonl"`.
-- Khi đo: dùng tai nghe, server và trình duyệt trên cùng một máy; LLM gọi qua Internet tới Groq.
+- Khi đo: server và trình duyệt trên cùng một máy; LLM gọi qua Internet tới Groq.
